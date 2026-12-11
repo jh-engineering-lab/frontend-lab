@@ -30,14 +30,14 @@
 
 ### C. 상태 관리 (`state-management`)
 
-| 주제               | 실험 및 비교                                    | 주요 검증                            |
-| ------------------ | ----------------------------------------------- | ------------------------------------ |
-| 지역 상태          | useState, useReducer, state 끌어올리기          | 상태 전이, 수정 범위                 |
-| 공유 UI 상태       | Context, Zustand, Redux Toolkit, Jotai          | 구독 범위, 렌더링, 메모리, 코드 구조 |
-| 서버 상태          | 직접 Fetch+상태 구현과 TanStack Query           | 캐시, 중복 요청, 재조회, 실패 처리   |
-| URL 상태           | 검색·필터·정렬 상태를 URL 또는 메모리에 저장    | 공유, 뒤로가기, 새로고침             |
-| 지속 상태          | localStorage, sessionStorage, 필요 시 IndexedDB | 동기화, 유지 범위, 저장 비용         |
-| 파생 상태 / 정합성 | 동일 데이터 중복 저장과 원본 기반 계산 비교     | 불일치, 갱신 책임, 상태 초기화       |
+| 주제               | 실험 및 비교                                                                   | 주요 검증                            |
+| ------------------ | ------------------------------------------------------------------------------ | ------------------------------------ |
+| 지역 상태          | 모달 열림 상태는 useState, 여러 필드의 상태 전이가 있는 폼은 useReducer로 구현 | 상태 전이, 수정 범위                 |
+| 공유 UI 상태       | Context, Zustand, Redux Toolkit, Jotai                                         | 구독 범위, 렌더링, 메모리, 코드 구조 |
+| 서버 상태          | 직접 Fetch+상태 구현과 TanStack Query                                          | 캐시, 중복 요청, 재조회, 실패 처리   |
+| URL 상태           | 검색·필터·정렬 상태를 URL 또는 메모리에 저장                                   | 공유, 뒤로가기, 새로고침             |
+| 지속 상태          | localStorage, sessionStorage, 필요 시 IndexedDB                                | 동기화, 유지 범위, 저장 비용         |
+| 파생 상태 / 정합성 | 동일 데이터 중복 저장과 원본 기반 계산 비교                                    | 불일치, 갱신 책임, 상태 초기화       |
 
 서버 상태, UI 상태, URL 상태, 브라우저 저장소는 동일한 역할이 아니다. 같은 요구사항을 충족하는 대안끼리 비교하며 라이브러리 순위를 일률적으로 정하지 않는다.
 
@@ -159,26 +159,30 @@
 
 ## 2. 초기 실행 순서 및 진행 현황
 
-| ID      | 실험                             | 경로                           | 상태 |
-| ------- | -------------------------------- | ------------------------------ | ---- |
-| LAB-000 | Next.js 초기 환경 및 실험 목록   | `/`                            | 예정 |
-| LAB-001 | 중복 클릭 및 중복 요청 방지      | `/event-handling/double-click` | 예정 |
-| LAB-002 | 순차·병렬·의존 API 요청          | `/networking/parallel-request` | 예정 |
-| LAB-003 | 검색 응답 Race Condition         | `/networking/race-condition`   | 예정 |
-| LAB-004 | 공유 UI 상태 관리 비교           | `/state-management/comparison` | 예정 |
-| LAB-005 | TanStack Query 캐싱 및 캐시 누적 | `/caching/query-cache`         | 예정 |
-| LAB-006 | 리소스 정리 및 메모리 누수       | `/memory/memory-leak`          | 예정 |
-| LAB-007 | CSR·SSR 및 초기 렌더링 비교      | `/rendering/ssr-csr`           | 예정 |
+| ID      | 실험                                  | 경로                           | 핵심 검증                                                         | 상태    |
+| ------- | ------------------------------------- | ------------------------------ | ----------------------------------------------------------------- | ------- |
+| LAB-000 | Next.js 초기 환경 및 실험 목록        | `/`                            | 기본 앱 실행 및 실험 목록 탐색                                    | 진행 중 |
+| LAB-001 | 버튼 중복 클릭 및 중복 요청 방지      | `/event-handling/double-click` | 연속 입력 시 요청 수, 실패 후 재시도                              | 예정    |
+| LAB-002 | 순차·병렬·의존 API 요청               | `/networking/parallel-request` | Waterfall, 전체 완료 시간, 느린 요청의 화면 영향                  | 예정    |
+| LAB-003 | 검색 응답 Race Condition              | `/networking/race-condition`   | 응답 순서가 뒤집힐 때 최신 결과 유지, 요청 취소와 응답 무시 비교  | 예정    |
+| LAB-004 | React 리렌더링                        | `/rendering/re-rendering`      | 상태 위치와 `memo` 적용에 따른 렌더링 범위와 Profiler의 커밋 시간 | 예정    |
+| LAB-005 | Context와 Zustand의 공유 UI 상태 비교 | `/state-management/comparison` | 동일한 UI 상태 변경에서 구독 범위, 리렌더링, 변경 코드 비교       | 예정    |
+| LAB-006 | TanStack Query 캐싱 및 캐시 누적      | `/caching/query-cache`         | 재요청, 무효화, 비활성 쿼리 제거 시점, Heap 추세                  | 예정    |
+| LAB-007 | 리소스 정리 및 메모리 누수            | `/memory/memory-leak`          | 반복 이동 후 리스너·타이머, Heap Snapshot과 유지 참조             | 예정    |
+| LAB-008 | CSR·SSR 및 초기 렌더링 비교           | `/rendering/ssr-csr`           | 초기 HTML, 데이터 요청 시점, TTFB와 LCP                           | 예정    |
+| LAB-009 | Hydration 오류 재현 및 해결           | `/rendering/hydration`         | 서버 HTML과 클라이언트 초기 출력 일치 여부, 경고와 화면 변화      | 예정    |
+| LAB-010 | 대량 리스트 렌더링                    | `/performance/large-list`      | 10,000개 상품 전체 렌더링과 가상화의 DOM 수, 스크롤, Heap 비교    | 예정    |
+| LAB-011 | 동시 401과 인증 만료 복구             | `/error-handling/auth-expiry`  | 갱신 요청 수, 원래 요청의 재시도, 갱신 실패 시 로그인 복귀        | 예정    |
 
-위 순서는 초기 추천안이다. LAB-001 이후 실제 발견한 문제에 따라 순서를 조정하거나 실험을 추가한다. 이후 나머지 렌더링, 성능, 설계, 보안 주제로 확장한다. 상태는 예정 → 진행 중 → 검증 완료로 관리하며, 실행하지 않은 실험은 완료 처리하지 않는다.
+Next.js 기본 앱은 구성되어 있다. 실험 목록 화면과 LAB-001 이후의 실험 경로는 구현 예정이다. LAB-001~LAB-010을 첫 학습 과정으로 삼고, 인증 만료는 이후에 진행한다. 상태는 예정 → 진행 중 → 검증 완료로 관리한다. 실험별 재현과 측정을 마친 뒤 결과를 README에 기록한다.
 
 ## 3. 학습 자료
 
-- [React](https://react.dev/): 렌더링, Hook, 상태, 컴포넌트 설계
-- [Next.js](https://nextjs.org/docs): App Router, 렌더링, 캐싱, Route Handler
+- 외부 시스템과의 동기화, Effect, Ref를 읽는다. [React Escape Hatches](https://react.dev/learn/escape-hatches)
+- Server Component, 데이터 요청, 캐싱, Streaming, Route Handler를 확인한다. [Next.js App Router](https://nextjs.org/docs/app)
 - [MDN Web Docs](https://developer.mozilla.org/): 브라우저, HTTP, Fetch, 이벤트, Web API
 - [TypeScript](https://www.typescriptlang.org/docs/): 타입 설계
-- [Chrome DevTools](https://developer.chrome.com/docs/devtools/): 네트워크, 성능, 메모리 분석
-- [TanStack Query](https://tanstack.com/query/latest): 서버 상태 및 캐시
+- Network, Performance, Memory 패널로 실험 결과를 측정한다. [Chrome DevTools](https://developer.chrome.com/docs/devtools/)
+- 서버 상태 조회, 캐시, 재요청과 데이터 동기화를 공부한다. [TanStack Query React 문서](https://tanstack.com/query/latest/docs/framework/react/overview)
 
 실험 시에는 설치한 버전과 맞는 공식 문서를 확인한다.
